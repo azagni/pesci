@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="I miei pesci">
+<meta name="theme-color" content="#0d1117">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>I miei pesci</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1f2630; --line:#2b3440;
+    --txt:#e6edf3; --dim:#8b97a5; --neon:#39ff6a; --neon-d:#1f8f3d;
+    --blu:#4fb3ff; --rosso:#ff4d4d;
+    --font: "Bahnschrift", -apple-system, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--font)}
+  body{padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 12px) env(safe-area-inset-left)}
+  header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 14px 8px;border-bottom:1px solid var(--line)}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  h1{font-size:22px;margin:0;letter-spacing:.5px}
+  h1 span{color:var(--neon)}
+  .score{font-size:15px;color:var(--dim);white-space:nowrap}
+  .score b{color:var(--neon);font-size:20px}
+  .bar{height:6px;background:var(--panel2);border-radius:3px;margin:8px 0 10px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--neon);box-shadow:0 0 8px var(--neon);transition:width .4s}
+  input[type=search]{width:100%;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font:inherit;font-size:16px;outline:none}
+  .pills{display:flex;gap:8px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+  .pills::-webkit-scrollbar{display:none}
+  .pill{flex:0 0 auto;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--dim);font:inherit;font-size:14px}
+  .pill.on{background:var(--neon-d);border-color:var(--neon);color:#fff}
+  main{padding:12px 14px}
+  h2{font-size:14px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin:14px 2px 8px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer}
+  .card.caught{border-color:var(--neon);box-shadow:0 0 0 1px var(--neon) inset}
+  .ph{width:100%;aspect-ratio:4/3;background:var(--panel2) center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:34px}
+  .card .nm{padding:8px 10px 2px;font-size:16px;font-weight:600}
+  .card .sc{padding:0 10px 10px;font-size:12px;color:var(--dim);font-style:italic}
+  .flag{position:absolute;top:8px;right:8px;background:var(--neon);color:#000;font-weight:700;font-size:12px;padding:4px 9px;border-radius:999px;box-shadow:0 0 10px var(--neon)}
+  .flag.mio{left:8px;right:auto;background:var(--blu);box-shadow:none}
+  .prot{position:absolute;top:8px;left:8px;background:var(--rosso);color:#fff;font-size:11px;padding:3px 8px;border-radius:999px}
+  .empty{color:var(--dim);text-align:center;padding:40px 0}
+
+  /* scheda dettaglio */
+  #det{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;display:none;
+       padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 20px)}
+  #det.open{display:block}
+  .dhead{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bg);border-bottom:1px solid var(--line)}
+  .back{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font:inherit;font-size:15px}
+  .dhead .t{font-size:19px;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dimg{width:100%;max-height:45vh;object-fit:contain;background:#000;display:block}
+  .credit{font-size:11px;color:var(--dim);padding:4px 14px}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:12px 14px;padding:12px 14px}
+  .box h3{margin:0 0 8px;font-size:15px;color:var(--dim);font-weight:500}
+  .box p{margin:6px 0;line-height:1.45;font-size:15px}
+  .sci{font-style:italic;color:var(--dim)}
+  .big{width:100%;padding:14px;border-radius:999px;border:2px solid var(--neon);background:transparent;color:var(--neon);font:inherit;font-size:18px;font-weight:700}
+  .big.on{background:var(--neon);color:#000;box-shadow:0 0 14px var(--neon)}
+  .row{display:flex;gap:10px;margin-top:10px}
+  .row>*{flex:1}
+  label{display:block;font-size:13px;color:var(--dim);margin:10px 0 4px}
+  .fld{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font:inherit;font-size:16px}
+  textarea.fld{min-height:70px;resize:vertical}
+  .btn{padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font:inherit;font-size:15px;text-align:center}
+  .btn.blu{border-color:var(--blu);color:var(--blu)}
+  .btn.rosso{border-color:var(--rosso);color:var(--rosso)}
+  .mia{width:100%;border-radius:10px;margin-top:10px;display:block}
+  .cnt{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:6px}
+  .cnt b{font-size:26px;color:var(--neon);min-width:40px;text-align:center}
+  .cnt .btn{width:48px;height:48px;padding:0;font-size:24px}
+  footer{padding:20px 14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .hide{display:none!important}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top">
+    <h1>🎣 I miei <span>pesci</span></h1>
+    <div class="score"><b id="nPesc">0</b> / <span id="nTot">0</span> pescati</div>
+  </div>
+  <div class="bar"><i id="barra"></i></div>
+  <input type="search" id="cerca" placeholder="Cerca un pesce…" autocomplete="off">
+  <div class="pills" id="filtri">
+    <button class="pill on" data-f="tutti">Tutti</button>
+    <button class="pill" data-f="si">✔ Pescati</button>
+    <button class="pill" data-f="no">Da pescare</button>
+    <button class="pill" data-f="Salmonidi">Trote e salmonidi</button>
+    <button class="pill" data-f="Ciprinidi">Carpe e ciprinidi</button>
+    <button class="pill" data-f="Predatori">Predatori</button>
+    <button class="pill" data-f="Altri">Altri</button>
+  </div>
+</header>
+
+<main id="lista"></main>
+
+<footer>
+  <button class="btn" id="bEsporta">💾 Salva backup</button>
+  <label class="btn" style="margin:0;color:var(--txt);font-size:15px">📂 Carica backup
+    <input type="file" id="fImporta" accept="application/json,.json" class="hide"></label>
+</footer>
+
+<!-- scheda di un pesce -->
+<section id="det">
+  <div class="dhead"><button class="back" id="bChiudi">‹ Indietro</button><div class="t" id="dNome"></div></div>
+  <img class="dimg" id="dImg" alt="">
+  <div class="credit" id="dCredit"></div>
+
+  <div class="box">
+    <button class="big" id="bPescato">Non ancora pescato</button>
+    <div id="dDati" class="hide">
+      <label>Quante volte l'ho pescato</label>
+      <div class="cnt"><button class="btn" id="bMeno">−</button><b id="dVolte">1</b><button class="btn" id="bPiu">+</button></div>
+      <div class="row">
+        <div><label>Prima cattura</label><input class="fld" type="date" id="dData"></div>
+        <div><label>Record (cm)</label><input class="fld" type="number" inputmode="decimal" id="dCm" placeholder="—"></div>
+      </div>
+      <label>Dove</label><input class="fld" id="dDove" placeholder="lago, fiume, località…">
+      <label>Note</label><textarea class="fld" id="dNote" placeholder="esca, tecnica, con chi ero…"></textarea>
+      <label>La mia foto</label>
+      <div class="row">
+        <label class="btn blu" style="margin:0">📷 Aggiungi foto<input type="file" accept="image/*" id="fFoto" class="hide"></label>
+        <button class="btn rosso hide" id="bTogliFoto">Togli foto</button>
+      </div>
+      <img class="mia hide" id="dMia" alt="la mia cattura">
+    </div>
+  </div>
+
+  <div class="box">
+    <h3>Scheda</h3>
+    <p class="sci" id="dSci"></p>
+    <p id="dInfo"></p>
+    <p id="dWiki" style="color:var(--dim)"></p>
+  </div>
+</section>
+
+<script>
+/* ===================== ELENCO SPECIE (acque interne italiane) ===================== */
+const SPECIE = [
+  // Salmonidi
+  {id:"fario",      nome:"Trota fario",          sci:"Salmo trutta",              g:"Salmonidi", w:"Salmo trutta",
+   info:"Torrenti e fiumi freddi e ossigenati, laghi alpini. Livrea con punti rossi e neri."},
+  {id:"iridea",     nome:"Trota iridea",         sci:"Oncorhynchus mykiss",       g:"Salmonidi", w:"Oncorhynchus mykiss",
+   info:"Originaria del Nord America, molto immessa in laghetti e riserve. Banda rosata lungo il fianco."},
+  {id:"marmorata",  nome:"Trota marmorata",      sci:"Salmo marmoratus",          g:"Salmonidi", w:"Salmo marmoratus", foto:"Marble trout", prot:true,
+   info:"Grande trota dei fiumi del Nord Italia (Po, Adige, Ticino…), livrea marmorizzata. Spesso tutelata: controlla le regole locali."},
+  {id:"mediterr",   nome:"Trota mediterranea",   sci:"Salmo cettii",              g:"Salmonidi", w:"Salmo cettii", prot:true,
+   info:"Trota autoctona di Appennino, Sardegna e Sicilia (detta anche macrostigma). Specie tutelata."},
+  {id:"lacustre",   nome:"Trota lacustre",       sci:"Salmo trutta (forma lacustre)", g:"Salmonidi", w:"Salmo trutta lacustris", foto:"Brown trout",
+   info:"Forma di lago della fario: grandi laghi prealpini, può superare il metro."},
+  {id:"salmerino",  nome:"Salmerino alpino",     sci:"Salvelinus alpinus",        g:"Salmonidi", w:"Salvelinus alpinus",
+   info:"Laghi alpini profondi e freddi. Ventre arancio-rosso nel periodo riproduttivo."},
+  {id:"fonte",      nome:"Salmerino di fonte",   sci:"Salvelinus fontinalis",     g:"Salmonidi", w:"Salvelinus fontinalis",
+   info:"Nordamericano, introdotto in laghetti e torrenti di montagna. Pinne bordate di bianco."},
+  {id:"temolo",     nome:"Temolo",               sci:"Thymallus thymallus",       g:"Salmonidi", w:"Thymallus thymallus",
+   info:"Fiumi limpidi a corrente veloce. Grande pinna dorsale a vela. Molto apprezzato a mosca."},
+  {id:"coregone",   nome:"Coregone (Lavarello)", sci:"Coregonus lavaretus",       g:"Salmonidi", w:"Coregonus lavaretus",
+   info:"Grandi laghi (Garda, Maggiore, Como, Bolsena…). Vive in branchi al largo."},
+
+  // Ciprinidi
+  {id:"carpa",      nome:"Carpa",                sci:"Cyprinus carpio",           g:"Ciprinidi", w:"Cyprinus carpio",
+   info:"Laghi, canali e fiumi lenti. Esiste nelle forme regina (squame), a specchi e cuoio. Regina del carpfishing."},
+  {id:"amur",       nome:"Carpa erbivora (Amur)",sci:"Ctenopharyngodon idella",   g:"Ciprinidi", w:"Ctenopharyngodon idella",
+   info:"Di origine asiatica, si nutre di piante acquatiche. Combattente potentissimo."},
+  {id:"carassio",   nome:"Carassio",             sci:"Carassius carassius",       g:"Ciprinidi", w:"Carassius carassius",
+   info:"Acque ferme e stagni. Simile a una piccola carpa ma senza barbigli."},
+  {id:"tinca",      nome:"Tinca",                sci:"Tinca tinca",               g:"Ciprinidi", w:"Tinca tinca",
+   info:"Fondali fangosi e vegetati di laghi e canali. Colore verde oliva, pelle viscida."},
+  {id:"cavedano",   nome:"Cavedano",             sci:"Squalius squalus",          g:"Ciprinidi", w:"Squalius squalus",
+   info:"Diffusissimo in fiumi e torrenti di tutta Italia. Mangia di tutto."},
+  {id:"barbo",      nome:"Barbo",                sci:"Barbus plebejus",           g:"Ciprinidi", w:"Barbus plebejus",
+   info:"Fondali ghiaiosi di fiumi a corrente moderata. Quattro barbigli sulla bocca."},
+  {id:"scardola",   nome:"Scardola",             sci:"Scardinius erythrophthalmus", g:"Ciprinidi", w:"Scardinius erythrophthalmus",
+   info:"Laghi e canali vegetati. Pinne rosso vivo."},
+  {id:"triotto",    nome:"Triotto",              sci:"Rutilus aula",              g:"Ciprinidi", w:"Rutilus aula",
+   info:"Piccolo ciprinide di laghi e fiumi del Nord, in grossi branchi."},
+  {id:"alborella",  nome:"Alborella",            sci:"Alburnus arborella",        g:"Ciprinidi", w:"Alburnus arborella",
+   info:"Piccola e argentata, vive in superficie in branchi. Ideale per iniziare con la canna fissa."},
+  {id:"pigo",       nome:"Pigo",                 sci:"Rutilus pigus",             g:"Ciprinidi", w:"Rutilus pigus",
+   info:"Grandi laghi e fiumi del Nord. Nel periodo riproduttivo i maschi hanno tubercoli sul corpo."},
+  {id:"savetta",    nome:"Savetta",              sci:"Chondrostoma soetta",       g:"Ciprinidi", w:"Chondrostoma soetta", prot:true,
+   info:"Ciprinide del bacino del Po, in forte calo. Spesso tutelata."},
+  {id:"vairone",    nome:"Vairone",              sci:"Telestes muticellus",       g:"Ciprinidi", w:"Telestes muticellus",
+   info:"Piccolo pesce di torrenti e ruscelli, con una banda scura lungo il fianco."},
+  {id:"abramide",   nome:"Abramide",             sci:"Abramis brama",             g:"Ciprinidi", w:"Abramis brama",
+   info:"Corpo alto e schiacciato. Grandi fiumi e canali (Po e affluenti)."},
+
+  // Predatori
+  {id:"luccio",     nome:"Luccio",               sci:"Esox cisalpinus / E. lucius", g:"Predatori", w:"Esox lucius",
+   info:"Predatore di agguato tra la vegetazione di laghi e fiumi lenti. Bocca piena di denti!"},
+  {id:"persico",    nome:"Persico reale",        sci:"Perca fluviatilis",         g:"Predatori", w:"Perca fluviatilis",
+   info:"Laghi e fiumi lenti. Bande verticali scure, pinne rosse, dorsale spinosa."},
+  {id:"blackbass",  nome:"Persico trota (Black bass)", sci:"Micropterus salmoides", g:"Predatori", w:"Micropterus salmoides",
+   info:"Americano, molto diffuso. Si pesca con esche artificiali vicino a rami e canneti."},
+  {id:"persicosole",nome:"Persico sole",         sci:"Lepomis gibbosus",          g:"Predatori", w:"Lepomis gibbosus",
+   info:"Piccolo e coloratissimo, vive vicino alle rive. Abbocca facilmente."},
+  {id:"lucioperca", nome:"Lucioperca (Sandra)",  sci:"Sander lucioperca",         g:"Predatori", w:"Sander lucioperca", foto:"Zander",
+   info:"Predatore di acque torbide e profonde, caccia soprattutto all'alba e al tramonto."},
+  {id:"siluro",     nome:"Siluro",               sci:"Silurus glanis",            g:"Predatori", w:"Silurus glanis",
+   info:"Il gigante del Po: può superare i 2 metri. Introdotto, ormai diffusissimo."},
+  {id:"aspio",      nome:"Aspio",                sci:"Leuciscus aspius",          g:"Predatori", w:"Leuciscus aspius",
+   info:"Ciprinide predatore introdotto nel Po, caccia in superficie inseguendo i branchi."},
+
+  // Altri
+  {id:"pescegatto", nome:"Pesce gatto",          sci:"Ameiurus melas",            g:"Altri", w:"Ameiurus melas",
+   info:"Acque ferme e fangose, attivo di notte. Attenzione alle spine delle pinne!"},
+  {id:"anguilla",   nome:"Anguilla",             sci:"Anguilla anguilla",         g:"Altri", w:"Anguilla anguilla", prot:true,
+   info:"Nasce nel Mar dei Sargassi e risale i fiumi. Specie in pericolo: in molte zone la pesca è vietata."},
+  {id:"bottatrice", nome:"Bottatrice",           sci:"Lota lota",                 g:"Altri", w:"Lota lota",
+   info:"Unico 'merluzzo' d'acqua dolce, vive nei laghi alpini profondi."},
+  {id:"agone",      nome:"Agone (Missoltino)",   sci:"Alosa agone",               g:"Altri", w:"Alosa agone",
+   info:"Laghi prealpini (Como, Garda, Iseo). Essiccato diventa il celebre missoltino."},
+  {id:"cheppia",    nome:"Cheppia",              sci:"Alosa fallax",              g:"Altri", w:"Alosa fallax",
+   info:"Vive in mare e risale i fiumi in primavera per riprodursi."},
+  {id:"muggine",    nome:"Cefalo (Muggine)",     sci:"Chelon ramada",             g:"Altri", w:"Chelon ramada",
+   info:"Foci, lagune e tratti bassi dei fiumi. Nuota in branchi vicino alla superficie."},
+];
+
+/* ===================== STATO (salvato sul telefono) ===================== */
+const KEY = "pesci.v1";
+let stato = JSON.parse(localStorage.getItem(KEY) || "{}");   // id -> {volte,data,cm,dove,note}
+const salva = () => localStorage.setItem(KEY, JSON.stringify(stato));
+const pescato = id => !!(stato[id] && stato[id].volte > 0);
+
+/* IndexedDB per le foto personali (troppo grandi per localStorage) */
+const db = new Promise((ok, ko) => {
+  const r = indexedDB.open("pesci-foto", 1);
+  r.onupgradeneeded = () => r.result.createObjectStore("foto");
+  r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error);
+});
+async function fotoOp(mode, fn){ const d = await db; return new Promise((ok,ko)=>{
+  const tx = d.transaction("foto", mode), st = tx.objectStore("foto"), rq = fn(st);
+  tx.oncomplete = () => ok(rq && rq.result); tx.onerror = () => ko(tx.error); }); }
+const fotoGet = id => fotoOp("readonly",  s => s.get(id));
+const fotoPut = (id,v) => fotoOp("readwrite", s => s.put(v,id));
+const fotoDel = id => fotoOp("readwrite", s => s.delete(id));
+const fotoKeys = () => fotoOp("readonly", s => s.getAllKeys());
+let mieFoto = {};   // id -> objectURL, per le card
+
+/* ===================== FOTO E TESTI DA WIKIPEDIA ===================== */
+const WK = "pesci.wiki.v2";
+let wiki = JSON.parse(localStorage.getItem(WK) || "{}");
+async function wikiSummary(lang, title){
+  const r = await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g,"_"))}`);
+  if(!r.ok) throw new Error(r.status);
+  const j = await r.json();
+  return { img: j.thumbnail && j.thumbnail.source, big: j.originalimage && j.originalimage.source,
+           txt: j.extract || "", url: j.content_urls && j.content_urls.mobile.page, lang };
+}
+async function caricaWiki(s){
+  if(wiki[s.id] && wiki[s.id].img) return wiki[s.id];
+  let w = null;
+  for(const [lang,t] of [["it",s.w],["it",s.sci.split(" (")[0]],["en",s.w]]){
+    try{ w = await wikiSummary(lang,t); if(w.img) break; }catch(e){}
+  }
+  if(s.foto){   // foto migliore da Wikipedia inglese, testo resta in italiano
+    try{ const f = await wikiSummary("en", s.foto); if(f.img){ w = w || f; w.img = f.img; w.big = f.big; } }catch(e){}
+  }
+  if(w){ wiki[s.id] = w; localStorage.setItem(WK, JSON.stringify(wiki)); }
+  return w;
+}
+async function caricaTutte(){
+  const coda = SPECIE.filter(s => !(wiki[s.id] && wiki[s.id].img));
+  const lavora = async () => { while(coda.length){ const s = coda.shift(); await caricaWiki(s); aggiornaCard(s.id); } };
+  await Promise.all([lavora(),lavora(),lavora(),lavora()]);
+}
+
+/* ===================== LISTA ===================== */
+let filtro = "tutti", testo = "";
+const $ = id => document.getElementById(id);
+const GRUPPI = {Salmonidi:"Trote e salmonidi", Ciprinidi:"Carpe e ciprinidi", Predatori:"Predatori", Altri:"Altri pesci"};
+
+function cardHTML(s){
+  const w = wiki[s.id], mia = mieFoto[s.id], img = mia || (w && w.img);
+  return `<div class="card ${pescato(s.id)?"caught":""}" data-id="${s.id}">
+    <div class="ph" style="${img?`background-image:url('${img}')`:""}">${img?"":"🐟"}</div>
+    ${pescato(s.id)?`<div class="flag">✔ PESCATO${stato[s.id].volte>1?" ×"+stato[s.id].volte:""}</div>`:""}
+    ${mia?`<div class="flag mio">📷</div>`:(s.prot?`<div class="prot">tutelata</div>`:"")}
+    <div class="nm">${s.nome}</div><div class="sc">${s.sci}</div></div>`;
+}
+function aggiornaCard(id){
+  const el = document.querySelector(`.card[data-id="${id}"]`);
+  if(el) el.outerHTML = cardHTML(SPECIE.find(s=>s.id===id));
+}
+function disegna(){
+  const t = testo.toLowerCase();
+  const vis = SPECIE.filter(s =>
+    (!t || (s.nome+" "+s.sci).toLowerCase().includes(t)) &&
+    (filtro==="tutti" || (filtro==="si" && pescato(s.id)) || (filtro==="no" && !pescato(s.id)) || s.g===filtro));
+  let h = "";
+  for(const g of Object.keys(GRUPPI)){
+    const l = vis.filter(s=>s.g===g);
+    if(l.length) h += `<h2>${GRUPPI[g]}</h2><div class="grid">${l.map(cardHTML).join("")}</div>`;
+  }
+  $("lista").innerHTML = h || `<div class="empty">Nessun pesce qui… ancora! 🎣</div>`;
+  const n = SPECIE.filter(s=>pescato(s.id)).length;
+  $("nPesc").textContent = n; $("nTot").textContent = SPECIE.length;
+  $("barra").style.width = (100*n/SPECIE.length)+"%";
+}
+$("lista").addEventListener("click", e => { const c = e.target.closest(".card"); if(c) apri(c.dataset.id); });
+$("cerca").addEventListener("input", e => { testo = e.target.value; disegna(); });
+$("filtri").addEventListener("click", e => {
+  const b = e.target.closest(".pill"); if(!b) return;
+  document.querySelectorAll(".pill").forEach(p=>p.classList.toggle("on", p===b));
+  filtro = b.dataset.f; disegna();
+});
+
+/* ===================== SCHEDA ===================== */
+let cur = null;
+async function apri(id){
+  cur = SPECIE.find(s=>s.id===id);
+  $("dNome").textContent = cur.nome; $("dSci").textContent = cur.sci; $("dInfo").textContent = cur.info;
+  $("dImg").removeAttribute("src"); $("dCredit").textContent = ""; $("dWiki").textContent = "";
+  mostraStato();
+  $("det").classList.add("open"); $("det").scrollTop = 0;
+  history.pushState({det:1}, "");
+  const f = await fotoGet(id);
+  if(f){ $("dMia").src = URL.createObjectURL(f); $("dMia").classList.remove("hide"); $("bTogliFoto").classList.remove("hide"); }
+  else { $("dMia").classList.add("hide"); $("bTogliFoto").classList.add("hide"); }
+  const w = await caricaWiki(cur);
+  if(w && cur.id===id){
+    $("dImg").src = w.big || w.img;
+    $("dCredit").innerHTML = `Foto e testo: <a href="${w.url}" target="_blank" style="color:var(--blu)">Wikipedia</a> (licenze CC)`;
+    $("dWiki").textContent = w.txt;
+  }
+}
+function mostraStato(){
+  const r = stato[cur.id], si = pescato(cur.id);
+  $("bPescato").classList.toggle("on", si);
+  $("bPescato").textContent = si ? "✔ L'HO PESCATO!" : "Non ancora pescato — tocca qui";
+  $("dDati").classList.toggle("hide", !si);
+  if(si){ $("dVolte").textContent = r.volte; $("dData").value = r.data||""; $("dCm").value = r.cm||"";
+          $("dDove").value = r.dove||""; $("dNote").value = r.note||""; }
+}
+function chiudi(){ $("det").classList.remove("open"); disegna(); }
+$("bChiudi").onclick = () => history.back();
+window.addEventListener("popstate", () => { if($("det").classList.contains("open")) chiudi(); });
+
+$("bPescato").onclick = () => {
+  if(pescato(cur.id)){
+    if(!confirm(`Togliere ${cur.nome} dai pesci pescati? I dati inseriti verranno cancellati.`)) return;
+    delete stato[cur.id]; fotoDel(cur.id); delete mieFoto[cur.id];
+    $("dMia").classList.add("hide"); $("bTogliFoto").classList.add("hide");
+  } else {
+    stato[cur.id] = {volte:1, data:new Date().toISOString().slice(0,10)};
+    if(navigator.vibrate) navigator.vibrate(60);
+  }
+  salva(); mostraStato();
+};
+$("bPiu").onclick  = () => { stato[cur.id].volte++; salva(); mostraStato(); };
+$("bMeno").onclick = () => { if(stato[cur.id].volte>1){ stato[cur.id].volte--; salva(); mostraStato(); } };
+for(const [el,k] of [["dData","data"],["dCm","cm"],["dDove","dove"],["dNote","note"]])
+  $(el).addEventListener("input", e => { stato[cur.id][k] = e.target.value; salva(); });
+
+/* foto personale: ridimensionata a 1280 px per non riempire il telefono */
+$("fFoto").addEventListener("change", async e => {
+  const file = e.target.files[0]; if(!file) return;
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, 1280/Math.max(bmp.width,bmp.height));
+  const c = document.createElement("canvas"); c.width = Math.round(bmp.width*k); c.height = Math.round(bmp.height*k);
+  c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+  const blob = await new Promise(ok => c.toBlob(ok,"image/jpeg",0.82));
+  await fotoPut(cur.id, blob);
+  mieFoto[cur.id] = URL.createObjectURL(blob);
+  $("dMia").src = mieFoto[cur.id]; $("dMia").classList.remove("hide"); $("bTogliFoto").classList.remove("hide");
+  e.target.value = "";
+});
+$("bTogliFoto").onclick = async () => {
+  if(!confirm("Togliere la tua foto?")) return;
+  await fotoDel(cur.id); delete mieFoto[cur.id];
+  $("dMia").classList.add("hide"); $("bTogliFoto").classList.add("hide");
+};
+
+/* ===================== BACKUP ===================== */
+const blob2data = b => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); });
+$("bEsporta").onclick = async () => {
+  const foto = {};
+  for(const k of await fotoKeys()) foto[k] = await blob2data(await fotoGet(k));
+  const dati = JSON.stringify({app:"pesci", v:1, data:new Date().toISOString(), stato, foto});
+  const file = new File([dati], `pesci-backup-${new Date().toISOString().slice(0,10)}.json`, {type:"application/json"});
+  if(navigator.canShare && navigator.canShare({files:[file]})) { try{ await navigator.share({files:[file]}); return; }catch(e){} }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name; a.click();
+};
+$("fImporta").addEventListener("change", async e => {
+  const f = e.target.files[0]; if(!f) return;
+  try{
+    const j = JSON.parse(await f.text());
+    if(j.app!=="pesci") throw 0;
+    if(!confirm("Sostituire i dati attuali con quelli del backup?")) return;
+    stato = j.stato || {}; salva();
+    for(const [k,d] of Object.entries(j.foto||{})){ const b = await (await fetch(d)).blob(); await fotoPut(k,b); }
+    await caricaMieFoto(); disegna(); alert("Backup caricato!");
+  }catch(err){ alert("File non valido."); }
+  e.target.value = "";
+});
+
+/* ===================== AVVIO ===================== */
+async function caricaMieFoto(){
+  mieFoto = {};
+  for(const k of await fotoKeys()) mieFoto[k] = URL.createObjectURL(await fotoGet(k));
+}
+(async () => {
+  disegna();
+  try{ await caricaMieFoto(); disegna(); }catch(e){}
+  caricaTutte();
+  if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js");
+  if(navigator.storage && navigator.storage.persist) navigator.storage.persist();
+})();
+</script>
+</body>
+</html>
