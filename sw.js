@@ -1,9 +1,13 @@
 // Service worker: app utilizzabile anche senza rete (al lago!)
-const APP = "pesci-app-v2", IMG = "pesci-img-v1";
-const FILES = ["./", "index.html", "manifest.json", "icon-180.png", "icon-192.png", "icon-512.png"];
+// File dell'app: sempre dalla rete scavalcando la cache HTTP (GitHub Pages ha max-age=600),
+// la copia in cache serve solo quando la rete manca.
+const APP = "pesci-app-v3", IMG = "pesci-img-v1";
+const FILES = ["./", "index.html", "manifest.json", "version.json", "icon-180.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(APP).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(APP)
+    .then(c => c.addAll(FILES.map(f => new Request(f, {cache: "no-store"}))))
+    .then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(
@@ -22,11 +26,10 @@ self.addEventListener("fetch", e => {
       return r;
     }));
   } else if (u.origin === location.origin) {
-    // file dell'app: rete se c'è (aggiornamenti), altrimenti cache
-    e.respondWith(fetch(e.request).then(r => {
-      const copia = r.clone();
-      caches.open(APP).then(c => c.put(e.request, copia));
+    const chiave = u.pathname.endsWith("/") ? new Request("./") : e.request;
+    e.respondWith(fetch(u.pathname, {cache: "no-store"}).then(r => {
+      if (r.ok) { const copia = r.clone(); caches.open(APP).then(c => c.put(chiave, copia)); }
       return r;
-    }).catch(() => caches.match(e.request)));
+    }).catch(() => caches.match(chiave, {ignoreSearch: true})));
   }
 });

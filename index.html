@@ -24,6 +24,7 @@
   .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
   h1{font-size:22px;margin:0;letter-spacing:.5px}
   h1 span{color:var(--neon)}
+  h1 small{font-size:11px;color:var(--dim);font-weight:400;margin-left:4px;letter-spacing:0}
   .score{font-size:15px;color:var(--dim);white-space:nowrap}
   .score b{color:var(--neon);font-size:20px}
   .bar{height:6px;background:var(--panel2);border-radius:3px;margin:8px 0 10px;overflow:hidden}
@@ -84,7 +85,7 @@
 
 <header>
   <div class="top">
-    <h1>🎣 I miei <span>pesci</span></h1>
+    <h1>🎣 I miei <span>pesci</span><small id="ver"></small></h1>
     <div class="score"><b id="nPesc">0</b> / <span id="nTot">0</span> pescati</div>
   </div>
   <div class="bar"><i id="barra"></i></div>
@@ -537,6 +538,26 @@ $("fImporta").addEventListener("change", async e => {
   e.target.value = "";
 });
 
+/* ===================== AGGIORNAMENTI ===================== */
+const VERSIONE = "1.2";
+$("ver").textContent = "v" + VERSIONE;
+/* Su iPhone l'app dalla schermata Home resta sospesa e non ricarica la pagina:
+   a ogni ritorno in primo piano controllo version.json e, se c'è una versione nuova, ricarico. */
+async function controllaAggiornamento(){
+  if(!location.protocol.startsWith("http") || !navigator.onLine) return;
+  try{
+    const r = await fetch("version.json?t=" + Date.now(), {cache:"no-store"});
+    const v = (await r.json()).v;
+    if(v && v !== VERSIONE && sessionStorage.getItem("pesci.ricarica") !== v){
+      sessionStorage.setItem("pesci.ricarica", v);
+      const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+      if(reg) await reg.update().catch(()=>{});
+      location.reload();
+    }
+  }catch(e){}
+}
+document.addEventListener("visibilitychange", () => { if(document.visibilityState==="visible") controllaAggiornamento(); });
+
 /* ===================== AVVIO ===================== */
 async function caricaMieFoto(){
   mieFoto = {};
@@ -546,7 +567,9 @@ async function caricaMieFoto(){
   pillole(); disegna();
   try{ await caricaMieFoto(); disegna(); }catch(e){}
   caricaTutte();
-  if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js");
+  if("serviceWorker" in navigator && location.protocol.startsWith("http"))
+    navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).catch(()=>{});
+  controllaAggiornamento();
   if(navigator.storage && navigator.storage.persist) navigator.storage.persist();
 })();
 </script>
