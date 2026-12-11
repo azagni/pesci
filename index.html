@@ -32,6 +32,9 @@
   .pills{display:flex;gap:8px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
   .pills::-webkit-scrollbar{display:none}
   .pill{flex:0 0 auto;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--dim);font:inherit;font-size:14px}
+  .seg{display:flex;margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px}
+  .seg button{flex:1;padding:8px 4px;border:0;border-radius:999px;background:transparent;color:var(--dim);font:inherit;font-size:15px}
+  .seg button.on{background:var(--blu);color:#000;font-weight:600}
   .pill.on{background:var(--neon-d);border-color:var(--neon);color:#fff}
   main{padding:12px 14px}
   h2{font-size:14px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin:14px 2px 8px}
@@ -86,15 +89,12 @@
   </div>
   <div class="bar"><i id="barra"></i></div>
   <input type="search" id="cerca" placeholder="Cerca un pesce…" autocomplete="off">
-  <div class="pills" id="filtri">
-    <button class="pill on" data-f="tutti">Tutti</button>
-    <button class="pill" data-f="si">✔ Pescati</button>
-    <button class="pill" data-f="no">Da pescare</button>
-    <button class="pill" data-f="Salmonidi">Trote e salmonidi</button>
-    <button class="pill" data-f="Ciprinidi">Carpe e ciprinidi</button>
-    <button class="pill" data-f="Predatori">Predatori</button>
-    <button class="pill" data-f="Altri">Altri</button>
+  <div class="seg" id="amb">
+    <button data-a="dolce">🏞️ Dolce</button>
+    <button data-a="mare">🌊 Mare</button>
+    <button data-a="tutti">Tutti</button>
   </div>
+  <div class="pills" id="filtri"></div>
 </header>
 
 <main id="lista"></main>
@@ -217,8 +217,127 @@ const SPECIE = [
    info:"Laghi prealpini (Como, Garda, Iseo). Essiccato diventa il celebre missoltino."},
   {id:"cheppia",    nome:"Cheppia",              sci:"Alosa fallax",              g:"Altri", w:"Alosa fallax",
    info:"Vive in mare e risale i fiumi in primavera per riprodursi."},
-  {id:"muggine",    nome:"Cefalo (Muggine)",     sci:"Chelon ramada",             g:"Altri", w:"Chelon ramada",
-   info:"Foci, lagune e tratti bassi dei fiumi. Nuota in branchi vicino alla superficie."},
+  {id:"muggine",    nome:"Cefalo calamita",      sci:"Chelon ramada",             g:"Altri", w:"Chelon ramada",
+   info:"Il cefalo che risale di più i fiumi: foci, lagune e tratti bassi. Nuota in branchi vicino alla superficie."},
+
+  /* ======================= MARE ======================= */
+  // Saraghi, orate e altri sparidi
+  {id:"orata",      nome:"Orata",                sci:"Sparus aurata",             g:"M_Sparidi", w:"Sparus aurata",
+   info:"Fondali misti di sabbia e scoglio, lagune e porti. Banda dorata tra gli occhi. Denti fortissimi per rompere cozze e granchi."},
+  {id:"sarago",     nome:"Sarago maggiore",      sci:"Diplodus sargus",           g:"M_Sparidi", w:"Diplodus sargus",
+   info:"Il re della scogliera: vive tra gli scogli con mare mosso. Fasce verticali scure e macchia nera sulla coda."},
+  {id:"pizzuto",    nome:"Sarago pizzuto",       sci:"Diplodus puntazzo",         g:"M_Sparidi", w:"Diplodus puntazzo",
+   info:"Muso appuntito, fasce scure alternate. Scogliere e moli."},
+  {id:"fasciato",   nome:"Sarago fasciato",      sci:"Diplodus vulgaris",         g:"M_Sparidi", w:"Diplodus vulgaris",
+   info:"Due grandi fasce nere: una dietro la testa e una sulla coda. Comunissimo da riva."},
+  {id:"sparaglione",nome:"Sparaglione",          sci:"Diplodus annularis",        g:"M_Sparidi", w:"Diplodus annularis",
+   info:"Piccolo sarago giallastro con anello nero sulla coda. Abbocca facilmente nei porti."},
+  {id:"dentice",    nome:"Dentice",              sci:"Dentex dentex",             g:"M_Sparidi", w:"Dentex dentex",
+   info:"Sparide predatore dai grandi denti, vive su fondali rocciosi profondi. Una cattura da campioni!"},
+  {id:"pagro",      nome:"Pagro",                sci:"Pagrus pagrus",             g:"M_Sparidi", w:"Pagrus pagrus",
+   info:"Rosato con puntini azzurri, fondali misti a media profondità."},
+  {id:"fragolino",  nome:"Pagello fragolino",    sci:"Pagellus erythrinus",       g:"M_Sparidi", w:"Pagellus erythrinus",
+   info:"Rosa acceso, vive su fondali sabbiosi e fangosi. Ottimo da pescare a bolentino dalla barca."},
+  {id:"mormora",    nome:"Mormora",              sci:"Lithognathus mormyrus",     g:"M_Sparidi", w:"Lithognathus mormyrus",
+   info:"Spiagge sabbiose, vicino alla riva dove rompono le onde. Righe verticali grigie. Classica preda del surfcasting."},
+  {id:"occhiata",   nome:"Occhiata",             sci:"Oblada melanura",           g:"M_Sparidi", w:"Oblada melanura",
+   info:"Occhi grandi e macchia nera con bordo bianco sulla coda. Nuota a mezz'acqua vicino agli scogli."},
+  {id:"salpa",      nome:"Salpa",                sci:"Sarpa salpa",               g:"M_Sparidi", w:"Sarpa salpa",
+   info:"Righe dorate sul corpo, mangia alghe. Gira in branchi lungo le scogliere."},
+  {id:"tanuta",     nome:"Tanuta",               sci:"Spondyliosoma cantharus",   g:"M_Sparidi", w:"Spondyliosoma cantharus",
+   info:"Grigio scuro con righe sottili, fondali misti e praterie di posidonia."},
+  {id:"boga",       nome:"Boga",                 sci:"Boops boops",               g:"M_Sparidi", w:"Boops boops",
+   info:"Piccolo, affusolato, in grandi branchi. Si pesca facilmente da moli e banchine."},
+
+  // Predatori del mare
+  {id:"spigola",    nome:"Spigola (Branzino)",   sci:"Dicentrarchus labrax",      g:"M_Predatori", w:"Dicentrarchus labrax",
+   info:"Foci, porti e spiagge con mare mosso, soprattutto all'alba e di notte. Si pesca a spinning o con esche vive."},
+  {id:"leccia",     nome:"Leccia amia",          sci:"Lichia amia",               g:"M_Predatori", w:"Lichia amia",
+   info:"Grande predatore costiero, può superare i 20 kg. Linea laterale ondulata. Combattimento durissimo."},
+  {id:"stella",     nome:"Leccia stella",        sci:"Trachinotus ovatus",        g:"M_Predatori", w:"Trachinotus ovatus",
+   info:"Piccola, argentata con macchie scure sul fianco. Caccia in branchi vicino alle spiagge d'estate."},
+  {id:"ricciola",   nome:"Ricciola",             sci:"Seriola dumerili",          g:"M_Predatori", w:"Seriola dumerili",
+   info:"Banda gialla lungo il fianco, velocissima e fortissima. Secche e punte rocciose."},
+  {id:"palamita",   nome:"Palamita",             sci:"Sarda sarda",               g:"M_Predatori", w:"Sarda sarda",
+   info:"Piccolo tonnetto con righe oblique sul dorso. In autunno caccia in branchi sotto costa."},
+  {id:"tonno",      nome:"Tonno rosso",          sci:"Thunnus thynnus",           g:"M_Predatori", w:"Thunnus thynnus", foto:"Atlantic bluefin tuna", prot:"regole speciali",
+   info:"Il gigante del Mediterraneo, oltre 3 metri. Per la pesca sportiva servono autorizzazione e marcatura: si pesca con le guide."},
+  {id:"serra",      nome:"Pesce serra",          sci:"Pomatomus saltatrix",       g:"M_Predatori", w:"Pomatomus saltatrix",
+   info:"Predatore vorace che caccia in branco. Attenzione: denti taglienti come rasoi!"},
+  {id:"barracuda",  nome:"Barracuda mediterraneo",sci:"Sphyraena sphyraena",      g:"M_Predatori", w:"Sphyraena sphyraena",
+   info:"Detto anche luccio di mare: lungo e sottile, caccia di sera vicino a porti e scogliere."},
+  {id:"lampuga",    nome:"Lampuga",              sci:"Coryphaena hippurus",       g:"M_Predatori", w:"Coryphaena hippurus", foto:"Mahi-mahi",
+   info:"Colori verde e oro spettacolari. A fine estate si trova sotto oggetti galleggianti al largo."},
+  {id:"tracina",    nome:"Tracina",              sci:"Trachinus draco",           g:"M_Predatori", w:"Trachinus draco",
+   info:"Vive insabbiata. ⚠ Le spine della prima pinna dorsale e delle branchie sono velenose: non toccarla mai a mani nude!"},
+
+  // Porto e superficie
+  {id:"mazzone",    nome:"Cefalo mazzone",       sci:"Mugil cephalus",            g:"M_Porto", w:"Mugil cephalus",
+   info:"Il cefalo più grande e comune: porti, foci e lagune. Diffidente, si pesca con la bolognese e pane."},
+  {id:"aguglia",    nome:"Aguglia",              sci:"Belone belone",             g:"M_Porto", w:"Belone belone",
+   info:"Lunga e sottile, becco pieno di dentini, lische verdi! Nuota a pelo d'acqua e salta quando è allamata."},
+  {id:"sgombro",    nome:"Sgombro",              sci:"Scomber scombrus",          g:"M_Porto", w:"Scomber scombrus",
+   info:"Dorso verde-blu con righe ondulate scure. In branchi, abbocca con le piumette (sabiki)."},
+  {id:"lanzardo",   nome:"Lanzardo",             sci:"Scomber colias",            g:"M_Porto", w:"Scomber colias",
+   info:"Simile allo sgombro ma con macchie sul ventre e occhi più grandi."},
+  {id:"sugarello",  nome:"Sugarello",            sci:"Trachurus trachurus",       g:"M_Porto", w:"Trachurus trachurus",
+   info:"Detto anche suro: fila di scaglie dure lungo il fianco. Comunissimo da moli e banchine, anche di sera."},
+  {id:"castagnola", nome:"Castagnola",           sci:"Chromis chromis",           g:"M_Porto", w:"Chromis chromis",
+   info:"Piccola e scura, da giovane è blu elettrico. Branchi a mezz'acqua sopra gli scogli."},
+  {id:"bavosa",     nome:"Bavosa",               sci:"Parablennius gattorugine",  g:"M_Porto", w:"Parablennius gattorugine",
+   info:"Piccola, senza scaglie, con ciuffetti sopra gli occhi. Vive nelle fessure degli scogli vicino a riva."},
+
+  // Scogli e fondali
+  {id:"scorfanor",  nome:"Scorfano rosso",       sci:"Scorpaena scrofa",          g:"M_Scoglio", w:"Scorpaena scrofa",
+   info:"Mimetico, rosso con escrescenze sulla testa. ⚠ Spine velenose: maneggiarlo con la pinza!"},
+  {id:"scorfanon",  nome:"Scorfano nero",        sci:"Scorpaena porcus",          g:"M_Scoglio", w:"Scorpaena porcus",
+   info:"Più piccolo e scuro, nelle tane vicino a riva. ⚠ Anche lui ha spine velenose."},
+  {id:"cernia",     nome:"Cernia bruna",         sci:"Epinephelus marginatus",    g:"M_Scoglio", w:"Epinephelus marginatus", prot:"regole speciali",
+   info:"Grande e territoriale, vive in tane rocciose. Specie vulnerabile con limiti di cattura: controlla sempre le regole."},
+  {id:"tordo",      nome:"Tordo pavone",         sci:"Symphodus tinca",           g:"M_Scoglio", w:"Symphodus tinca",
+   info:"Labride colorato delle scogliere. Abbocca volentieri con il verme."},
+  {id:"donzella",   nome:"Donzella",             sci:"Coris julis",               g:"M_Scoglio", w:"Coris julis",
+   info:"Piccola e coloratissima con una banda arancione a zig-zag. Ruba sempre l'esca!"},
+  {id:"pavonina",   nome:"Donzella pavonina",    sci:"Thalassoma pavo",           g:"M_Scoglio", w:"Thalassoma pavo",
+   info:"Verde e azzurra, tipica dei mari caldi del Sud Italia."},
+  {id:"sciarrano",  nome:"Sciarrano",            sci:"Serranus scriba",           g:"M_Scoglio", w:"Serranus scriba",
+   info:"Piccolo predatore con disegni simili a scritte sulla testa. Fondali rocciosi e posidonia."},
+  {id:"perchia",    nome:"Perchia",              sci:"Serranus cabrilla",         g:"M_Scoglio", w:"Serranus cabrilla",
+   info:"Parente dello sciarrano, con righe orizzontali. Abbocca a bolentino."},
+  {id:"triglia",    nome:"Triglia di scoglio",   sci:"Mullus surmuletus",         g:"M_Scoglio", w:"Mullus surmuletus",
+   info:"Rossa con due barbigli sotto il mento che usa per cercare il cibo nella sabbia."},
+  {id:"corvina",    nome:"Corvina",              sci:"Sciaena umbra",             g:"M_Scoglio", w:"Sciaena umbra", prot:"regole speciali",
+   info:"Bronzea, nelle grotte e tra gli scogli. Specie in calo, in molte zone protetta: controlla le regole."},
+  {id:"ombrina",    nome:"Ombrina",              sci:"Umbrina cirrosa",           g:"M_Scoglio", w:"Umbrina cirrosa",
+   info:"Righe oblique dorate e un piccolo barbiglio sotto il mento. Spiagge e foci, preda da surfcasting."},
+  {id:"murena",     nome:"Murena",               sci:"Muraena helena",            g:"M_Scoglio", w:"Muraena helena",
+   info:"Vive nelle tane, esce di notte. ⚠ Morso pericoloso: non avvicinare le mani alla bocca!"},
+  {id:"grongo",     nome:"Grongo",               sci:"Conger conger",             g:"M_Scoglio", w:"Conger conger",
+   info:"Grande anguilla di mare grigia, di notte da moli e scogliere. Fortissimo."},
+  {id:"gallinella", nome:"Gallinella (Capone)",  sci:"Chelidonichthys lucerna",   g:"M_Scoglio", w:"Chelidonichthys lucerna",
+   info:"Grandi pinne pettorali blu e 'zampette' per camminare sul fondo. Brontola quando la tiri fuori!"},
+  {id:"sanpietro",  nome:"Pesce San Pietro",     sci:"Zeus faber",                g:"M_Scoglio", w:"Zeus faber",
+   info:"Corpo schiacciato con una grande macchia nera sul fianco, secondo la leggenda l'impronta di San Pietro."},
+  {id:"pescatrice", nome:"Rana pescatrice",      sci:"Lophius piscatorius",       g:"M_Scoglio", w:"Lophius piscatorius",
+   info:"Testa enorme e una 'canna da pesca' sulla testa per attirare le prede. Fondali profondi."},
+  {id:"sogliola",   nome:"Sogliola",             sci:"Solea solea",               g:"M_Scoglio", w:"Solea solea",
+   info:"Pesce piatto con entrambi gli occhi sullo stesso lato. Vive sui fondali sabbiosi."},
+  {id:"nasello",    nome:"Nasello",              sci:"Merluccius merluccius",     g:"M_Scoglio", w:"Merluccius merluccius",
+   info:"Il 'merluzzo' del Mediterraneo, fondali fangosi profondi."},
+  {id:"gattuccio",  nome:"Gattuccio",            sci:"Scyliorhinus canicula",     g:"M_Scoglio", w:"Scyliorhinus canicula",
+   info:"Un piccolo squalo innocuo, maculato. Pelle ruvidissima come carta vetrata."},
+  {id:"razza",      nome:"Razza chiodata",       sci:"Raja clavata",              g:"M_Scoglio", w:"Raja clavata",
+   info:"Pesce piatto a forma di rombo con spine sul dorso. Fondali sabbiosi."},
+
+  // Non sono pesci… ma si pescano!
+  {id:"calamaro",   nome:"Calamaro",             sci:"Loligo vulgaris",           g:"M_Molluschi", w:"Loligo vulgaris",
+   info:"Si pesca di sera con le luci e le totanare (egi). In inverno si avvicina alla costa."},
+  {id:"seppia",     nome:"Seppia",               sci:"Sepia officinalis",         g:"M_Molluschi", w:"Sepia officinalis",
+   info:"Cambia colore in un istante! In primavera si avvicina a riva. Attenzione all'inchiostro."},
+  {id:"totano",     nome:"Totano",               sci:"Todarodes sagittatus",      g:"M_Molluschi", w:"Todarodes sagittatus", foto:"Todarodes sagittatus",
+   info:"Simile al calamaro ma con pinne a freccia corte. Si pesca di notte dalla barca."},
+  {id:"polpo",      nome:"Polpo",                sci:"Octopus vulgaris",          g:"M_Molluschi", w:"Octopus vulgaris",
+   info:"Otto tentacoli e grande intelligenza. Vive nelle tane tra gli scogli."},
 ];
 
 /* ===================== STATO (salvato sul telefono) ===================== */
@@ -273,14 +392,33 @@ async function caricaTutte(){
 /* ===================== LISTA ===================== */
 let filtro = "tutti", testo = "";
 const $ = id => document.getElementById(id);
-const GRUPPI = {Salmonidi:"Trote e salmonidi", Ciprinidi:"Carpe e ciprinidi", Predatori:"Predatori", Altri:"Altri pesci"};
+const GRUPPI = {Salmonidi:"Trote e salmonidi", Ciprinidi:"Carpe e ciprinidi", Predatori:"Predatori d'acqua dolce", Altri:"Altri pesci d'acqua dolce",
+  M_Sparidi:"Saraghi, orate e sparidi", M_Predatori:"Predatori del mare", M_Porto:"Porto e superficie",
+  M_Scoglio:"Scogli e fondali", M_Molluschi:"Non sono pesci… ma si pescano!"};
+const PILLOLE = {Salmonidi:"Trote", Ciprinidi:"Carpe", Predatori:"Predatori", Altri:"Altri",
+  M_Sparidi:"Saraghi e orate", M_Predatori:"Predatori", M_Porto:"Porto", M_Scoglio:"Scogli e fondali", M_Molluschi:"Calamari e seppie"};
+const mare = s => s.g.startsWith("M_");
+let amb = localStorage.getItem("pesci.amb") || "dolce";
+const inAmb = s => amb==="tutti" || (amb==="mare") === mare(s);
+function pillole(){
+  const gr = Object.keys(GRUPPI).filter(g => amb==="tutti" || (amb==="mare") === g.startsWith("M_"));
+  if(!["tutti","si","no"].includes(filtro) && !gr.includes(filtro)) filtro = "tutti";
+  $("filtri").innerHTML = [["tutti","Tutti"],["si","✔ Pescati"],["no","Da pescare"],
+    ...(amb==="tutti" ? [] : gr.map(g=>[g,PILLOLE[g]]))]
+    .map(([f,t]) => `<button class="pill ${f===filtro?"on":""}" data-f="${f}">${t}</button>`).join("");
+  document.querySelectorAll("#amb button").forEach(b => b.classList.toggle("on", b.dataset.a===amb));
+}
+$("amb").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return;
+  amb = b.dataset.a; localStorage.setItem("pesci.amb", amb); pillole(); disegna(); scrollTo(0,0);
+});
 
 function cardHTML(s){
   const w = wiki[s.id], mia = mieFoto[s.id], img = mia || (w && w.img);
   return `<div class="card ${pescato(s.id)?"caught":""}" data-id="${s.id}">
     <div class="ph" style="${img?`background-image:url('${img}')`:""}">${img?"":"🐟"}</div>
     ${pescato(s.id)?`<div class="flag">✔ PESCATO${stato[s.id].volte>1?" ×"+stato[s.id].volte:""}</div>`:""}
-    ${mia?`<div class="flag mio">📷</div>`:(s.prot?`<div class="prot">tutelata</div>`:"")}
+    ${mia?`<div class="flag mio">📷</div>`:(s.prot?`<div class="prot">${s.prot===true?"tutelata":s.prot}</div>`:"")}
     <div class="nm">${s.nome}</div><div class="sc">${s.sci}</div></div>`;
 }
 function aggiornaCard(id){
@@ -289,7 +427,7 @@ function aggiornaCard(id){
 }
 function disegna(){
   const t = testo.toLowerCase();
-  const vis = SPECIE.filter(s =>
+  const vis = SPECIE.filter(s => inAmb(s) &&
     (!t || (s.nome+" "+s.sci).toLowerCase().includes(t)) &&
     (filtro==="tutti" || (filtro==="si" && pescato(s.id)) || (filtro==="no" && !pescato(s.id)) || s.g===filtro));
   let h = "";
@@ -298,15 +436,15 @@ function disegna(){
     if(l.length) h += `<h2>${GRUPPI[g]}</h2><div class="grid">${l.map(cardHTML).join("")}</div>`;
   }
   $("lista").innerHTML = h || `<div class="empty">Nessun pesce qui… ancora! 🎣</div>`;
-  const n = SPECIE.filter(s=>pescato(s.id)).length;
-  $("nPesc").textContent = n; $("nTot").textContent = SPECIE.length;
-  $("barra").style.width = (100*n/SPECIE.length)+"%";
+  const tot = SPECIE.filter(inAmb), n = tot.filter(s=>pescato(s.id)).length;
+  $("nPesc").textContent = n; $("nTot").textContent = tot.length;
+  $("barra").style.width = (100*n/tot.length)+"%";
 }
 $("lista").addEventListener("click", e => { const c = e.target.closest(".card"); if(c) apri(c.dataset.id); });
 $("cerca").addEventListener("input", e => { testo = e.target.value; disegna(); });
 $("filtri").addEventListener("click", e => {
   const b = e.target.closest(".pill"); if(!b) return;
-  document.querySelectorAll(".pill").forEach(p=>p.classList.toggle("on", p===b));
+  document.querySelectorAll("#filtri .pill").forEach(p=>p.classList.toggle("on", p===b));
   filtro = b.dataset.f; disegna();
 });
 
@@ -405,7 +543,7 @@ async function caricaMieFoto(){
   for(const k of await fotoKeys()) mieFoto[k] = URL.createObjectURL(await fotoGet(k));
 }
 (async () => {
-  disegna();
+  pillole(); disegna();
   try{ await caricaMieFoto(); disegna(); }catch(e){}
   caricaTutte();
   if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js");

@@ -1,5 +1,5 @@
 // Service worker: app utilizzabile anche senza rete (al lago!)
-const APP = "pesci-app-v1", IMG = "pesci-img-v1";
+const APP = "pesci-app-v2", IMG = "pesci-img-v1";
 const FILES = ["./", "index.html", "manifest.json", "icon-180.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
