@@ -216,6 +216,8 @@ const SPECIE = [
    info:"Unico 'merluzzo' d'acqua dolce, vive nei laghi alpini profondi."},
   {id:"agone",      nome:"Agone (Missoltino)",   sci:"Alosa agone",               g:"Altri", w:"Alosa agone",
    info:"Laghi prealpini (Como, Garda, Iseo). Essiccato diventa il celebre missoltino."},
+  {id:"storione",   nome:"Storione",             sci:"Acipenser naccarii (cobice)", g:"Altri", w:"Acipenser naccarii", prot:"tutelata",
+   info:"Pesce antichissimo, con placche ossee al posto delle squame e barbigli sotto il muso. Lo storione cobice selvatico del Po e dell'Adriatico è protetto: se si allama va liberato subito. Nei laghetti di pesca sportiva si pescano storioni d'allevamento, sempre con rilascio."},
   {id:"cheppia",    nome:"Cheppia",              sci:"Alosa fallax",              g:"Altri", w:"Alosa fallax",
    info:"Vive in mare e risale i fiumi in primavera per riprodursi."},
   {id:"muggine",    nome:"Cefalo calamita",      sci:"Chelon ramada",             g:"Altri", w:"Chelon ramada",
@@ -539,7 +541,7 @@ $("fImporta").addEventListener("change", async e => {
 });
 
 /* ===================== AGGIORNAMENTI ===================== */
-const VERSIONE = "1.2";
+const VERSIONE = "1.3";
 $("ver").textContent = "v" + VERSIONE;
 /* Su iPhone l'app dalla schermata Home resta sospesa e non ricarica la pagina:
    a ogni ritorno in primo piano controllo version.json e, se c'è una versione nuova, ricarico. */
